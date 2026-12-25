@@ -190,6 +190,7 @@ git checkout "$(gh release view --json tagName --jq .tagName)"
         </li>
       </ol>
       <p>The <a href="https://github.com/shuntman/shuntman#quick-start">Quick Start</a> says what you should see after each step, and what to do when you do not. A coding agent can do the set-up with you: give it the <a href="https://github.com/shuntman/shuntman/blob/main/skills/shuntman/SKILL.md">shuntman skill</a>.</p>
+      <p>The skill installs for Claude Code and Codex. It also installs for Cursor (now Grok Build), OpenCode, Gemini CLI, Antigravity, GitHub Copilot, Windsurf (now Devin Desktop), Cline, Kilo Code, Zed, Goose and Amp: run <code>npx skills add shuntman/shuntman</code> and pick your agent. Their documentation says they load skills from <code>.agents/skills</code>; we have run it only in Claude Code and Codex. You do not need an agent to use shuntman.</p>
     </div>
   </section>
 
