@@ -142,7 +142,7 @@
   <section id="setup" aria-labelledby="setup-title">
     <h2 id="setup-title">Set it up</h2>
     <div class="body">
-      <p>On a Mac you need Apple silicon and Docker Desktop. On Linux, or in WSL2 on Windows, you need Ubuntu 24.04 with systemd and Docker. The <a href="https://github.com/shuntman/shuntman#requirements">requirements</a> have the versions.</p>
+      <p>On a Mac you need Apple silicon and Docker Desktop. On Linux, or in WSL2 on Windows, you need systemd and Docker. Ubuntu 24.04 is tested; other distributions are untested, but not refused. The <a href="https://github.com/shuntman/shuntman#requirements">requirements</a> have the versions.</p>
       <ol class="line">
         <li>
           <h3>Log in with the GitHub CLI</h3>
@@ -166,7 +166,9 @@
         uses: shuntman/shuntman/route@&lt;commit of the latest release&gt;
         with:
           vars-json: ${{ toJSON(vars) }}
-          identity: alpha            # your repository's name
+          # the repository's name in a-z, 0-9 and -
+          identity: alpha
+          # ubuntu-24.04 for an x86_64 machine
           hosted-label: ubuntu-24.04-arm
           hosted-shards: 1
   test:
@@ -208,7 +210,7 @@ git checkout "$(gh release view --json tagName --jq .tagName)"
         <li><strong>No Docker inside a job.</strong> <code>services:</code>, <code>container:</code> and <code>docker build</code> do not work. On a Mac, a repository can opt such jobs into <a href="https://github.com/shuntman/shuntman/blob/main/docs/docker-class.md">virtual machines of their own</a>.</li>
         <li><strong>Your image, not GitHub's.</strong> The tools that GitHub preinstalls are there only if you add them.</li>
         <li><strong>No overflow.</strong> While one of your machines is awake but busy, jobs wait for it.</li>
-        <li><strong>No way around a billing block.</strong> The <code>route</code> job needs a GitHub-hosted runner. When GitHub refuses those, nothing is routed.</li>
+        <li><strong>No promise for a billing block.</strong> The <code>route</code> job needs a GitHub-hosted runner. When GitHub refuses those, it cannot start, and the jobs behind it do not run. <a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md#run-with-no-hosted-job">A workflow can do without <code>route</code></a>, but shuntman has not been tried during such a block.</li>
       </ul>
     </div>
   </section>
