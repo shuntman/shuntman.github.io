@@ -96,6 +96,7 @@ legend { font: 700 1.25rem/1.2 var(--sign); padding: 0; margin-bottom: .8rem; }
 main > section:not(.hero) { display: grid; grid-template-columns: 15rem minmax(0, 42rem); gap: 1rem 4rem; padding: 3rem 0 2.2rem; border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
 h2 { font-size: 1.75rem; }
 h3 { font-size: 1.25rem; }
+h2 code { font: inherit; }
 .body > :last-child { margin-bottom: 0; }
 .body ul { padding-left: 1.15rem; }
 .body li + li { margin-top: .55rem; }
@@ -120,6 +121,16 @@ dd { margin: 0; }
 .others div + div { margin-top: 1rem; }
 .others dt { font: 700 1.25rem/1.4 var(--sign); }
 
+/* The question pages. */
+.opening { max-width: 50rem; padding: 3.4rem 0 2.4rem; }
+.opening h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); margin-bottom: .9rem; }
+.opening .small { margin-bottom: 1.6rem; }
+.opening > :last-child { margin-bottom: 0; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 1.2rem; font-size: 1rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: .65rem 1.2rem .65rem 0; border-bottom: 1px solid var(--rule); }
+thead th, thead td { border-bottom: 3px solid var(--amber); }
+tbody th { font-weight: 600; min-width: 7rem; }
+
 footer { margin-top: 2rem; padding-bottom: 3rem; color: var(--muted); font-size: .95rem; }
 footer p { margin-bottom: .5rem; }
 footer p:first-child { border-top: 1px solid var(--rule); padding-top: 1.6rem; }
@@ -130,6 +141,14 @@ footer a { margin-right: 1.2rem; }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; padding: 2.4rem 0 3rem; }
   main > section:not(.hero) { grid-template-columns: minmax(0, 1fr); padding: 2.2rem 0 1.6rem; }
+}
+@media (max-width: 620px) {
+  /* Each row becomes a block, and each cell says which column it is from. */
+  thead { display: none; }
+  tr, tbody th, td { display: block; }
+  tr { border-bottom: 1px solid var(--rule); padding: .7rem 0; }
+  tbody th, td { border: 0; padding: 0 0 .4rem; }
+  td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .9rem; }
 }
 @media (max-width: 480px) {
   .top, main, footer { padding-left: 1.1rem; padding-right: 1.1rem; }

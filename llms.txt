@@ -4,6 +4,11 @@
 
 It runs Linux jobs only, each in a throwaway container, for private repositories of a personal GitHub account. It serves no public or organization repositories. Free and open source, MIT license.
 
+## Questions
+
+- [Fall back to GitHub-hosted runners when your self-hosted runner is offline](https://shuntman.github.io/fallback-to-github-hosted-runners/): what does not work, the pattern, and a ready action for any runner
+- [One self-hosted runner for several repositories of a personal account](https://shuntman.github.io/one-runner-for-several-repositories/): three ways, and what each costs
+
 ## Docs
 
 - [README](https://raw.githubusercontent.com/shuntman/shuntman/main/README.md): requirements, Quick Start, limits, comparison, questions
