@@ -125,8 +125,7 @@
         <div><dt><code>wait</code></dt><dd>The jobs start when one of your machines wakes up.</dd></div>
         <div><dt><code>skip</code></dt><dd>The workflow skips the jobs.</dd></div>
       </dl>
-      <!-- link: the question page on falling back, in shuntman's docs -->
-      <p><a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md">How routing works, with every setting</a></p>
+      <p>Labels alone cannot do this. <code>runs-on: [self-hosted, ubuntu-latest]</code> asks for one runner that has both labels, not for either of the two. <a href="https://github.com/shuntman/shuntman/blob/main/docs/fallback-to-github-hosted-runners.md">Fall back to GitHub-hosted runners when your self-hosted runner is offline</a> explains the ways to do it.</p>
     </div>
   </section>
 
@@ -134,6 +133,7 @@
     <h2 id="who-title">Who it is for</h2>
     <div class="body">
       <p>You have private repositories on a personal GitHub account, and a machine or two that are on for most of the day. Your jobs run on Linux, and you would rather use those machines than pay for more Actions minutes.</p>
+      <p>GitHub's own runner belongs to one repository or to an organization, never to a personal account. shuntman serves <a href="https://github.com/shuntman/shuntman/blob/main/docs/one-runner-for-several-repositories.md">several repositories of a personal account</a> from the same machine.</p>
       <p>Jobs on your own machines use no hosted minutes. The <code>route</code> job does: at least one minute in every run.</p>
       <p>It is not for public repositories, for organizations, or for iOS and macOS builds.</p>
     </div>
@@ -241,11 +241,11 @@ git checkout "$(gh release view --json tagName --jq .tagName)"
       <dl class="others">
         <div>
           <dt><a href="https://robosled.dev/">Robosled</a></dt>
-          <dd>A queue for the tests and builds that coding agents start on one machine. Each waits until its memory is free. On a Mac that has both, shuntman's jobs wait in that queue too.</dd>
+          <dd>A free queue for heavy commands from Claude Code and Codex sessions: each test suite, build or type check starts when there is enough free RAM. On a Mac, <a href="https://robosled.dev/robosled-and-shuntman/">CI jobs can wait in the same queue</a>.</dd>
         </div>
         <div>
           <dt><a href="https://github.com/Nezhinskiy/reask">reask</a></dt>
-          <dd>For when a coding agent asks you something you cannot answer: it asks again, with the context you need and a recommendation.</dd>
+          <dd>When your coding agent asks a question you cannot answer, reask makes it explain and ask again.</dd>
         </div>
       </dl>
     </div>
