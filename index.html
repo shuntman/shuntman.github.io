@@ -125,7 +125,7 @@
         <div><dt><code>wait</code></dt><dd>The jobs start when one of your machines wakes up.</dd></div>
         <div><dt><code>skip</code></dt><dd>The workflow skips the jobs.</dd></div>
       </dl>
-      <p>Labels alone cannot do this. <code>runs-on: [self-hosted, ubuntu-latest]</code> asks for one runner that has both labels, not for either of the two. <a href="https://github.com/shuntman/shuntman/blob/main/docs/fallback-to-github-hosted-runners.md">Fall back to GitHub-hosted runners when your self-hosted runner is offline</a> explains the ways to do it.</p>
+      <p>Labels alone cannot do this. <code>runs-on: [self-hosted, ubuntu-24.04]</code> asks for one runner that has both labels, not for either of the two. <a href="https://github.com/shuntman/shuntman/blob/main/docs/fallback-to-github-hosted-runners.md">Fall back to GitHub-hosted runners when your self-hosted runner is offline</a> explains the ways to do it.</p>
     </div>
   </section>
 
@@ -133,7 +133,7 @@
     <h2 id="who-title">Who it is for</h2>
     <div class="body">
       <p>You have private repositories on a personal GitHub account, and a machine or two that are on for most of the day. Your jobs run on Linux, and you would rather use those machines than pay for more Actions minutes.</p>
-      <p>GitHub's own runner belongs to one repository or to an organization, never to a personal account. shuntman serves <a href="https://github.com/shuntman/shuntman/blob/main/docs/one-runner-for-several-repositories.md">several repositories of a personal account</a> from the same machine.</p>
+      <p>GitHub's own runner belongs to one repository, an organization or an enterprise, never to a personal account. shuntman serves <a href="https://github.com/shuntman/shuntman/blob/main/docs/one-runner-for-several-repositories.md">several repositories of a personal account</a> from the same machine.</p>
       <p>Jobs on your own machines use no hosted minutes. The <code>route</code> job does: at least one minute in every run.</p>
       <p>It is not for public repositories, for organizations, or for iOS and macOS builds.</p>
     </div>
