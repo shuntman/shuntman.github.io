@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Self-hosted GitHub Actions runners with fallback | shuntman</title>
+  <meta name="description" content="Run your private repositories' GitHub Actions jobs on the Mac, Linux or Windows machine you already own. When it is off, GitHub-hosted runners take them.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#EDF1EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111C18" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://shuntman.github.io/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="shuntman">
+  <meta property="og:url" content="https://shuntman.github.io/">
+  <meta property="og:title" content="Self-hosted GitHub Actions runners on the machines you already own">
+  <meta property="og:description" content="For your private repositories, on a Mac, a Linux PC or a Windows PC. When they are off, GitHub-hosted runners take the jobs. Free and open source.">
+  <meta property="og:image" content="https://shuntman.github.io/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="shuntman: self-hosted GitHub Actions runners on the machines you already own. When they are off, GitHub-hosted runners take the jobs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://shuntman.github.io/#app",
+    "name": "shuntman",
+    "description": "shuntman turns the Mac, Linux or Windows machines you already own into self-hosted GitHub Actions runners for your private repositories. When they are off, GitHub-hosted runners take the jobs.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS on Apple silicon, Linux on x86_64 and arm64, Windows through WSL2",
+    "url": "https://shuntman.github.io/",
+    "image": "https://shuntman.github.io/assets/social.png",
+    "downloadUrl": "https://github.com/shuntman/shuntman/releases/latest",
+    "license": "https://github.com/shuntman/shuntman/blob/main/LICENSE",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": {
+      "@type": "Person",
+      "name": "Mikhail Nezhinsky",
+      "url": "https://github.com/Nezhinskiy"
+    },
+    "sameAs": ["https://github.com/shuntman/shuntman"]
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="name" href="/" aria-label="shuntman, home">
+    <svg viewBox="16 23.5 88 88" width="40" height="40" aria-hidden="true" focusable="false">
+      <path class="ink" d="M30 61V52L22 41C20 37 23 34 28 32C37 28 48 26 60 26C72 26 83 28 92 32C97 34 100 37 98 41L90 52V61C90 68 76 70 60 70C44 70 30 68 30 61Z"/>
+      <path class="band" d="M30 52H90V60H30Z"/>
+      <circle class="ink" cx="50" cy="80" r="3.6"/><circle class="ink" cx="70" cy="80" r="3.6"/>
+      <path class="ink" d="M60 92C56 88 44 88 41 94C39.5 99 47 101 52 99C55.5 97.5 58 95.5 60 94C62 95.5 64.5 97.5 68 99C73 101 80.5 99 79 94C76 88 64 88 60 92Z"/>
+    </svg>
+    <span>shuntman</span>
+  </a>
+  <nav aria-label="On this page">
+    <a href="#setup">Set up</a>
+    <a href="#limits">Limits</a>
+    <a href="https://github.com/shuntman/shuntman">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-text">
+      <h1 id="title">Self-hosted GitHub Actions runners on the machines you already own</h1>
+      <p class="lede">shuntman runs the Linux jobs of your private repositories on your Mac, Linux PC or Windows PC. When they are off, GitHub-hosted runners take the jobs.</p>
+      <p class="actions">
+        <a class="button" href="#setup">Set it up</a>
+        <a href="https://youtu.be/pSUFdALeiGw">Watch the demo on YouTube</a>
+      </p>
+      <p class="small">Free and open source, MIT license.</p>
+    </div>
+
+    <div class="panel">
+      <fieldset>
+        <legend>You push. Your machines are</legend>
+        <div class="levers">
+          <label><input type="radio" name="state" id="awake" checked><span>awake</span></label>
+          <label><input type="radio" name="state" id="busy"><span>busy</span></label>
+          <label><input type="radio" name="state" id="off"><span>off</span></label>
+        </div>
+      </fieldset>
+      <svg class="track" viewBox="0 0 640 330" aria-hidden="true" focusable="false">
+        <path class="rail rail-hosted" d="M150 122C230 122 230 272 310 272H606"/>
+        <path class="rail rail-own" d="M150 122H606"/>
+        <path class="rail lead" d="M34 122H152"/>
+        <path class="stop" d="M610 102V142M610 252V292"/>
+        <circle class="pivot" cx="150" cy="122" r="11"/>
+        <text x="34" y="82">git push</text>
+        <text x="330" y="82">Your machines</text>
+        <text x="330" y="232">GitHub-hosted</text>
+        <g class="signal"><path d="M422 122V160"/><circle cx="422" cy="172" r="12"/></g>
+        <g class="jobs">
+          <rect x="0" y="-17" width="46" height="34" rx="5"/>
+          <rect x="54" y="-17" width="46" height="34" rx="5"/>
+          <rect x="108" y="-17" width="46" height="34" rx="5"/>
+        </g>
+      </svg>
+      <div class="outcome" aria-live="polite">
+        <p class="when-awake">Your machines run the jobs, each in a fresh container.</p>
+        <p class="when-busy">The jobs wait for a free slot. They do not move to GitHub.</p>
+        <p class="when-off">GitHub-hosted runners take the jobs, and the run says why.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="off" aria-labelledby="off-title">
+    <h2 id="off-title">When your machine is off</h2>
+    <div class="body">
+      <p>Each machine writes a heartbeat into a variable of the repository. At the start of every run, a short <code>route</code> job on a GitHub-hosted runner reads the heartbeats and chooses where the other jobs go. It needs no token or secret.</p>
+      <p>A Mac withdraws its heartbeat before it sleeps. A machine that disappears without a word counts as off after five minutes. You choose what happens then:</p>
+      <dl class="choices">
+        <div><dt><code>hosted</code></dt><dd>The jobs go to GitHub-hosted runners. This is the default.</dd></div>
+        <div><dt><code>wait</code></dt><dd>The jobs start when one of your machines wakes up.</dd></div>
+        <div><dt><code>skip</code></dt><dd>The workflow skips the jobs.</dd></div>
+      </dl>
+      <!-- link: the question page on falling back, in shuntman's docs -->
+      <p><a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md">How routing works, with every setting</a></p>
+    </div>
+  </section>
+
+  <section id="who" aria-labelledby="who-title">
+    <h2 id="who-title">Who it is for</h2>
+    <div class="body">
+      <p>You have private repositories on a personal GitHub account, and a machine or two that are on for most of the day. Your jobs run on Linux, and you would rather use those machines than pay for more Actions minutes.</p>
+      <p>Jobs on your own machines use no hosted minutes. The <code>route</code> job does: at least one minute in every run.</p>
+      <p>It is not for public repositories, for organizations, or for iOS and macOS builds.</p>
+    </div>
+  </section>
+
+  <section id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">Set it up</h2>
+    <div class="body">
+      <p>On a Mac you need Apple silicon and Docker Desktop. On Linux, or in WSL2 on Windows, you need Ubuntu 24.04 with systemd and Docker. The <a href="https://github.com/shuntman/shuntman#requirements">requirements</a> have the versions.</p>
+      <ol class="line">
+        <li>
+          <h3>Log in with the GitHub CLI</h3>
+          <pre tabindex="0"><code>gh auth login --scopes repo,workflow,read:org</code></pre>
+        </li>
+        <li>
+          <h3>Mark a private repository</h3>
+          <p>Commit <code>.github/shuntman.json</code> to its default branch. It names the image that the jobs run in. The <a href="https://github.com/shuntman/shuntman#2-mark-a-repository">Quick Start</a> has a small <code>Dockerfile</code> to begin with.</p>
+          <pre tabindex="0"><code>{ "dockerfile": "ci/Dockerfile", "inputs": ["ci"] }</code></pre>
+        </li>
+        <li>
+          <h3>Let the workflow choose the runner</h3>
+          <p>Add the <code>route</code> job, and take <code>runs-on</code> from it. You can commit this before anything is installed: the jobs run on GitHub until then.</p>
+          <pre tabindex="0"><code>jobs:
+  route:
+    runs-on: ubuntu-slim
+    outputs:
+      label: ${{ steps.route.outputs.label }}
+    steps:
+      - id: route
+        uses: shuntman/shuntman/route@&lt;commit of the latest release&gt;
+        with:
+          vars-json: ${{ toJSON(vars) }}
+          identity: alpha            # your repository's name
+          hosted-label: ubuntu-24.04-arm
+          hosted-shards: 1
+  test:
+    needs: route
+    runs-on: ${{ needs.route.outputs.label }}
+    steps:
+      - run: echo "runner $RUNNER_NAME"</code></pre>
+        </li>
+        <li>
+          <h3>Install it on the machine</h3>
+          <p>The installer checks where the release was built before it installs it.</p>
+          <pre tabindex="0"><code>gh repo clone shuntman/shuntman &amp;&amp; cd shuntman
+git checkout "$(gh release view --json tagName --jq .tagName)"
+./install.sh</code></pre>
+        </li>
+        <li>
+          <h3>Push a commit</h3>
+          <p>The job's log names the runner. <code>shuntman-…</code> means that your machine ran it.</p>
+        </li>
+      </ol>
+      <p>The <a href="https://github.com/shuntman/shuntman#quick-start">Quick Start</a> says what you should see after each step, and what to do when you do not. A coding agent can do the set-up with you: give it the <a href="https://github.com/shuntman/shuntman/blob/main/skills/shuntman/SKILL.md">shuntman skill</a>.</p>
+    </div>
+  </section>
+
+  <section id="order" aria-labelledby="order-title">
+    <h2 id="order-title">More than one machine</h2>
+    <div class="body">
+      <p>Install it on each of them, and they share the jobs. To say which one takes jobs first, run this on any of them (<a href="https://github.com/shuntman/shuntman#5-check-the-pool-and-run-a-job">where the program is</a>):</p>
+      <pre tabindex="0"><code>shuntman order BETA ALPHA</code></pre>
+      <p>ALPHA now leaves new jobs to BETA while BETA is awake and has a free slot. A machine that is asleep, full or gone does not hold the others back, and it returns to its place when it reports again.</p>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-title">
+    <h2 id="limits-title">What it does not do</h2>
+    <div class="body">
+      <ul>
+        <li><strong>Linux jobs only,</strong> also on a Mac. They run on the machine's own architecture, arm64 or amd64.</li>
+        <li><strong>No Docker inside a job.</strong> <code>services:</code>, <code>container:</code> and <code>docker build</code> do not work. On a Mac, a repository can opt such jobs into <a href="https://github.com/shuntman/shuntman/blob/main/docs/docker-class.md">virtual machines of their own</a>.</li>
+        <li><strong>Your image, not GitHub's.</strong> The tools that GitHub preinstalls are there only if you add them.</li>
+        <li><strong>No overflow.</strong> While one of your machines is awake but busy, jobs wait for it.</li>
+        <li><strong>No way around a billing block.</strong> The <code>route</code> job needs a GitHub-hosted runner. When GitHub refuses those, nothing is routed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="security" aria-labelledby="security-title">
+    <h2 id="security-title">Security</h2>
+    <div class="body">
+      <p>Each job runs in a container that is removed afterwards, without root, your folders or the Docker socket.</p>
+      <p>Your GitHub login stays on your machine and is never passed to a job. Public repositories are refused.</p>
+      <p>It is not a sandbox for code you do not trust: a job can reach the internet, your local network and some services on the machine. <a href="https://github.com/shuntman/shuntman/blob/main/SECURITY.md">The threat model</a> lists what exactly.</p>
+    </div>
+  </section>
+
+  <section id="docs" aria-labelledby="docs-title">
+    <h2 id="docs-title">Documentation</h2>
+    <div class="body">
+      <ul class="links">
+        <li><a href="https://github.com/shuntman/shuntman#readme">README</a>: requirements, the Quick Start and questions</li>
+        <li><a href="https://github.com/shuntman/shuntman/blob/main/docs/runbook.md">Runbook</a>: upgrade, uninstall, logs, and jobs that stay queued</li>
+        <li><a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md">Routing</a>: every input, and using it with another runner</li>
+        <li><a href="https://github.com/shuntman/shuntman#compared-with-other-self-hosted-runner-tools">Comparison</a> with other self-hosted runner tools</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="author" aria-labelledby="author-title">
+    <h2 id="author-title">By the same author</h2>
+    <div class="body">
+      <p>I am <a href="https://github.com/Nezhinskiy">Mikhail Nezhinsky</a>. I made shuntman and these two, also free and open source:</p>
+      <dl class="others">
+        <div>
+          <dt><a href="https://robosled.dev/">Robosled</a></dt>
+          <dd>A queue for the tests and builds that coding agents start on one machine. Each waits until its memory is free. On a Mac that has both, shuntman's jobs wait in that queue too.</dd>
+        </div>
+        <div>
+          <dt><a href="https://github.com/Nezhinskiy/reask">reask</a></dt>
+          <dd>For when a coding agent asks you something you cannot answer: it asks again, with the context you need and a recommendation.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="https://github.com/shuntman/shuntman">Source</a> <a href="https://github.com/shuntman/shuntman/releases">Releases</a> <a href="https://github.com/shuntman/shuntman/issues">Issues</a> <a href="https://github.com/shuntman/shuntman/blob/main/LICENSE">MIT license</a></p>
+  <p>This page has no scripts, cookies or trackers. shuntman is not affiliated with GitHub.</p>
+</footer>
+</body>
+</html>
