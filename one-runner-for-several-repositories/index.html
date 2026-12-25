@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>One self-hosted runner for several repositories of a personal account</title>
+  <meta name="description" content="GitHub has no runner for a whole personal account. A self-hosted runner belongs to one repository, an organization or an enterprise.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#EDF1EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111C18" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://shuntman.github.io/one-runner-for-several-repositories/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="shuntman">
+  <meta property="og:url" content="https://shuntman.github.io/one-runner-for-several-repositories/">
+  <meta property="og:title" content="One self-hosted runner for several repositories of a personal account">
+  <meta property="og:description" content="GitHub has no runner for a whole personal account. A self-hosted runner belongs to one repository, an organization or an enterprise.">
+  <meta property="og:image" content="https://shuntman.github.io/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="shuntman: self-hosted GitHub Actions runners on the machines you already own. When they are off, GitHub-hosted runners take the jobs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://shuntman.github.io/one-runner-for-several-repositories/#article",
+    "headline": "One self-hosted runner for several repositories of a personal account",
+    "description": "GitHub has no runner for a whole personal account. A self-hosted runner belongs to one repository, an organization or an enterprise.",
+    "url": "https://shuntman.github.io/one-runner-for-several-repositories/",
+    "mainEntityOfPage": "https://shuntman.github.io/one-runner-for-several-repositories/",
+    "inLanguage": "en",
+    "datePublished": "2026-12-25",
+    "dateModified": "2026-12-25",
+    "image": "https://shuntman.github.io/assets/social.png",
+    "author": {
+      "@type": "Person",
+      "name": "Mikhail Nezhinsky",
+      "url": "https://github.com/Nezhinskiy"
+    },
+    "about": {
+      "@id": "https://shuntman.github.io/#app"
+    }
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="name" href="/" aria-label="shuntman, home">
+    <svg viewBox="16 23.5 88 88" width="40" height="40" aria-hidden="true" focusable="false">
+      <path class="ink" d="M30 61V52L22 41C20 37 23 34 28 32C37 28 48 26 60 26C72 26 83 28 92 32C97 34 100 37 98 41L90 52V61C90 68 76 70 60 70C44 70 30 68 30 61Z"/>
+      <path class="band" d="M30 52H90V60H30Z"/>
+      <circle class="ink" cx="50" cy="80" r="3.6"/><circle class="ink" cx="70" cy="80" r="3.6"/>
+      <path class="ink" d="M60 92C56 88 44 88 41 94C39.5 99 47 101 52 99C55.5 97.5 58 95.5 60 94C62 95.5 64.5 97.5 68 99C73 101 80.5 99 79 94C76 88 64 88 60 92Z"/>
+    </svg>
+    <span>shuntman</span>
+  </a>
+  <nav aria-label="shuntman">
+    <a href="/#setup">Set up</a>
+    <a href="/#limits">Limits</a>
+    <a href="https://github.com/shuntman/shuntman">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="article">
+
+  <div class="opening">
+    <h1>One self-hosted runner for several repositories of a personal account</h1>
+    <p class="small"><time datetime="2026-12-25">25 December 2026</time>, by <a href="https://github.com/Nezhinskiy">Mikhail Nezhinsky</a>, who makes shuntman</p>
+    <p>GitHub has no runner for a whole personal account. A self-hosted runner belongs to <a href="https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners">one repository, an organization or an enterprise</a>. Your account's settings have no page for it, even though answers on the web sometimes send you there. There are three ways around that.</p>
+    <table>
+      <thead><tr><td></td><th scope="col">Good when</th><th scope="col">The price</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="#one-runner-for-each-repository">One runner for each repository</a></th><td data-label="Good when">You have two or three repositories</td><td data-label="The price">Every one is set up and looked after by itself, and they do not know of each other</td></tr>
+        <tr><th scope="row"><a href="#an-organization">An organization</a></th><td data-label="Good when">You do not mind moving the repositories</td><td data-label="The price">They leave your personal account</td></tr>
+        <tr><th scope="row"><a href="#a-pool">A pool that registers for each repository</a></th><td data-label="Good when">You want to keep the repositories where they are</td><td data-label="The price">One more program on your machine, and Docker</td></tr>
+      </tbody>
+    </table>
+    <p>Keep all three to private repositories. In a public one, a stranger's pull request could run code on your machine.</p>
+  </div>
+
+  <section id="one-runner-for-each-repository" aria-labelledby="one-runner-for-each-repository-title">
+    <h2 id="one-runner-for-each-repository-title">One runner for each repository</h2>
+    <div class="body">
+      <p>One machine can hold several runners, each in a folder of its own. In each repository, open Settings, Actions, Runners, New self-hosted runner. Follow the commands there, with another folder and another runner name each time. For the repository <code>alpha</code>, start with this and go on with what GitHub shows:</p>
+      <pre tabindex="0"><code>mkdir ~/runner-alpha &amp;&amp; cd ~/runner-alpha</code></pre>
+      <p>For <code>beta</code> it is <code>~/runner-beta</code>, and so on.</p>
+      <p><code>./svc.sh install</code> and <code>./svc.sh start</code> in each folder make it a service on a Mac. On Linux it is <code>sudo ./svc.sh install</code> and <code>sudo ./svc.sh start</code>.</p>
+      <ul>
+        <li>Every runner takes one job at a time, whatever the others do. Four of them can start four builds at once on a machine that has memory for two.</li>
+        <li>The jobs run as your user and share your home folder, with its caches and its files.</li>
+        <li>A new repository means one more folder.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="an-organization" aria-labelledby="an-organization-title">
+    <h2 id="an-organization-title">An organization</h2>
+    <div class="body">
+      <p>An organization can have <a href="https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/add-runners">runners that several of its repositories use</a>. Create one, transfer the repositories to it, and add the runner in the organization's settings. Every organization has <a href="https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/manage-access">a default runner group</a>, which private repositories can use.</p>
+      <p>The repositories then have a new address and the organization's plan and settings. Look first at what depends on the old owner: secrets, access of other people, deployments, package names.</p>
+    </div>
+  </section>
+
+  <section id="a-pool" aria-labelledby="a-pool-title">
+    <h2 id="a-pool-title">A pool</h2>
+    <div class="body">
+      <p><a href="/">shuntman</a> is a pool for this case: private repositories of one personal account, on machines that you own. It uses the <code>gh</code> login of the machine, finds the repositories that asked for it, and registers for each of them.</p>
+      <p>A repository asks with one file on its default branch, <code>.github/shuntman.json</code>:</p>
+      <pre tabindex="0"><code>{ "dockerfile": "ci/Dockerfile", "inputs": ["ci"] }</code></pre>
+      <p>The file names the image in which the jobs run. Within ten minutes the pool serves the repository, and nothing has to be done on the machine for the next one.</p>
+      <ul>
+        <li><strong>One limit for all.</strong> The machine has a number of <a href="https://github.com/shuntman/shuntman#slots">slots</a>, and all repositories share them. A job without a free slot waits.</li>
+        <li><strong>A container for each job,</strong> removed when it ends. The job does not run as your user and does not see your files. <a href="https://github.com/shuntman/shuntman/blob/main/SECURITY.md">SECURITY.md</a> says what it can still reach.</li>
+        <li><strong>Several machines</strong> can serve the same repositories.</li>
+        <li><strong>When no machine is awake,</strong> the jobs can go to GitHub's runners: <a href="/fallback-to-github-hosted-runners/">how that works</a>.</li>
+      </ul>
+      <p>It is not for organizations or public repositories, and it runs Linux jobs only, also on a Mac. The list of limits is in the README under <a href="https://github.com/shuntman/shuntman#what-does-not-work">What does not work</a>, and the <a href="https://github.com/shuntman/shuntman#quick-start">Quick Start</a> has the steps.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="https://github.com/shuntman/shuntman">Source</a> <a href="https://github.com/shuntman/shuntman/releases">Releases</a> <a href="https://github.com/shuntman/shuntman/issues">Issues</a> <a href="https://github.com/shuntman/shuntman/blob/main/LICENSE">MIT license</a></p>
+  <p>This page has no scripts, cookies or trackers. shuntman is not affiliated with GitHub.</p>
+</footer>
+</body>
+</html>

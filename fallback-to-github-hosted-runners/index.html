@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Fall back to GitHub-hosted runners when your self-hosted runner is offline</title>
+  <meta name="description" content="GitHub Actions has no setting for this. While your machine is off, a job for its label waits in the queue, and after 24 hours it fails.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#EDF1EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111C18" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://shuntman.github.io/fallback-to-github-hosted-runners/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="shuntman">
+  <meta property="og:url" content="https://shuntman.github.io/fallback-to-github-hosted-runners/">
+  <meta property="og:title" content="Fall back to GitHub-hosted runners when your self-hosted runner is offline">
+  <meta property="og:description" content="GitHub Actions has no setting for this. While your machine is off, a job for its label waits in the queue, and after 24 hours it fails.">
+  <meta property="og:image" content="https://shuntman.github.io/assets/social.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="shuntman: self-hosted GitHub Actions runners on the machines you already own. When they are off, GitHub-hosted runners take the jobs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "@id": "https://shuntman.github.io/fallback-to-github-hosted-runners/#article",
+    "headline": "Fall back to GitHub-hosted runners when your self-hosted runner is offline",
+    "description": "GitHub Actions has no setting for this. While your machine is off, a job for its label waits in the queue, and after 24 hours it fails.",
+    "url": "https://shuntman.github.io/fallback-to-github-hosted-runners/",
+    "mainEntityOfPage": "https://shuntman.github.io/fallback-to-github-hosted-runners/",
+    "inLanguage": "en",
+    "datePublished": "2026-12-25",
+    "dateModified": "2026-12-25",
+    "image": "https://shuntman.github.io/assets/social.png",
+    "author": {
+      "@type": "Person",
+      "name": "Mikhail Nezhinsky",
+      "url": "https://github.com/Nezhinskiy"
+    },
+    "about": {
+      "@id": "https://shuntman.github.io/#app"
+    }
+  }
+  </script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="name" href="/" aria-label="shuntman, home">
+    <svg viewBox="16 23.5 88 88" width="40" height="40" aria-hidden="true" focusable="false">
+      <path class="ink" d="M30 61V52L22 41C20 37 23 34 28 32C37 28 48 26 60 26C72 26 83 28 92 32C97 34 100 37 98 41L90 52V61C90 68 76 70 60 70C44 70 30 68 30 61Z"/>
+      <path class="band" d="M30 52H90V60H30Z"/>
+      <circle class="ink" cx="50" cy="80" r="3.6"/><circle class="ink" cx="70" cy="80" r="3.6"/>
+      <path class="ink" d="M60 92C56 88 44 88 41 94C39.5 99 47 101 52 99C55.5 97.5 58 95.5 60 94C62 95.5 64.5 97.5 68 99C73 101 80.5 99 79 94C76 88 64 88 60 92Z"/>
+    </svg>
+    <span>shuntman</span>
+  </a>
+  <nav aria-label="shuntman">
+    <a href="/#setup">Set up</a>
+    <a href="/#limits">Limits</a>
+    <a href="https://github.com/shuntman/shuntman">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="article">
+
+  <div class="opening">
+    <h1>Fall back to GitHub-hosted runners when your self-hosted runner is offline</h1>
+    <p class="small"><time datetime="2026-12-25">25 December 2026</time>, by <a href="https://github.com/Nezhinskiy">Mikhail Nezhinsky</a>, who makes shuntman</p>
+    <p>GitHub Actions has no setting for this. While your machine is off, a job for its label waits in the queue, and after 24 hours it <a href="https://docs.github.com/en/actions/reference/runners/self-hosted-runners">fails</a>. To fall back, the workflow has to find out whether the machine is there before it places the jobs. A short first job can look and hand the right label to the others. That works with any runner, and this page shows it.</p>
+    <p>With shuntman's own pool, <code>runs-on</code> can also read the machines' heartbeats itself, without that job and with fewer guarantees: <a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md#run-with-no-hosted-job">Run with no hosted job</a>.</p>
+  </div>
+
+  <section id="what-does-not-work" aria-labelledby="what-does-not-work-title">
+    <h2 id="what-does-not-work-title">What does not work</h2>
+    <div class="body">
+      <p><code>runs-on: [self-hosted, ubuntu-24.04]</code> does not mean "one or the other". A runner has to have <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job">all the labels in the list</a>, so with GitHub's own label in it the job usually waits for a runner that does not exist. People have asked for a fallback <a href="https://github.com/orgs/community/discussions/20019">since 2022</a>.</p>
+      <p><code>timeout-minutes</code> does not help either. It counts from the start of a job, and this one has not started.</p>
+    </div>
+  </section>
+
+  <section id="the-pattern" aria-labelledby="the-pattern-title">
+    <h2 id="the-pattern-title">The pattern</h2>
+    <div class="body">
+      <pre tabindex="0"><code>jobs:
+  route:
+    # always at GitHub, takes seconds
+    runs-on: ubuntu-slim
+    outputs:
+      label: ${{ steps.route.outputs.label }}
+    steps:
+      - id: route
+        # your check goes here
+        run: echo "label=..." &gt;&gt; "$GITHUB_OUTPUT"
+  test:
+    needs: route
+    runs-on: ${{ needs.route.outputs.label }}
+    steps:
+      - run: echo "on $RUNNER_NAME"</code></pre>
+      <p>The check can work in two ways:</p>
+      <table>
+        <thead><tr><td></td><th scope="col">Ask GitHub</th><th scope="col">Read a sign of life</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">How</th><td data-label="Ask GitHub">The job lists the repository's runners through <a href="https://docs.github.com/en/rest/actions/self-hosted-runners">the REST API</a> and looks for one that is <code>online</code></td><td data-label="Read a sign of life">The machine writes the time into a repository variable every few minutes, and the job compares it with the clock</td></tr>
+          <tr><th scope="row">Secret in the repository</th><td data-label="Ask GitHub">Yes. The call needs admin access to the repository, which the workflow's own <code>GITHUB_TOKEN</code> <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions">cannot be given</a></td><td data-label="Read a sign of life">No. The job reads <code>vars</code>. Only the machine needs the right to write the variable</td></tr>
+          <tr><th scope="row">When the machine loses power</th><td data-label="Ask GitHub">GitHub has to notice first</td><td data-label="Read a sign of life">The sign gets too old. You choose the limit</td></tr>
+        </tbody>
+      </table>
+      <p>Either way, a machine can vanish just after the check. Jobs already sent to its label then wait for it: cancel the run and start it again.</p>
+    </div>
+  </section>
+
+  <section id="with-the-route-action-for-any-runner" aria-labelledby="with-the-route-action-for-any-runner-title">
+    <h2 id="with-the-route-action-for-any-runner-title">With the <code>route</code> action, for any runner</h2>
+    <div class="body">
+      <p>shuntman's repository has the second way ready to use, and it works with a plain self-hosted runner. You do not need shuntman's pool for it.</p>
+      <p>On the machine, run <a href="https://github.com/shuntman/shuntman/blob/main/route/heartbeat.sh"><code>route/heartbeat.sh</code></a> every two minutes, from launchd or cron. The header of the script has an example of both, and says which token it needs:</p>
+      <pre tabindex="0"><code>route/heartbeat.sh --repo OWNER/NAME --machine MYMAC --slots 2 --arch arm64 --check 'pgrep -f "[R]unner.Listener" &gt;/dev/null'</code></pre>
+      <p>If the command after <code>--check</code> fails, nothing is written. Here that is the case when no runner of GitHub's is running on the machine. Keep the brackets: without them, <code>pgrep</code> on Linux finds the heartbeat's own command line and always succeeds. With several runners on one machine, put the folder of this one into the pattern, such as <code>"[r]unner-alpha/bin/Runner.Listener"</code>.</p>
+      <p>The workflow:</p>
+      <pre tabindex="0"><code>jobs:
+  route:
+    runs-on: ubuntu-slim
+    outputs:
+      label: ${{ steps.route.outputs.label }}
+      skip: ${{ steps.route.outputs.skip }}
+    steps:
+      - id: route
+        uses: shuntman/shuntman/route@&lt;40-hex sha&gt;
+        with:
+          vars-json: ${{ toJSON(vars) }}
+          identity: alpha
+          local-label: my-mac
+          hosted-label: ubuntu-24.04-arm
+          hosted-shards: 1
+  test:
+    needs: route
+    if: needs.route.outputs.skip != 'true'
+    runs-on: ${{ needs.route.outputs.label }}
+    steps:
+      - run: echo "on $RUNNER_NAME"</code></pre>
+      <ul>
+        <li><code>identity</code> is the repository's name in small letters, with every run of other characters than <code>a-z</code> and <code>0-9</code> turned into one <code>-</code>, and none at the ends: <code>My_Repo.js</code> becomes <code>my-repo-js</code>. <code>local-label</code> is the label of your runner.</li>
+        <li><code>hosted-label</code> is GitHub's. <code>ubuntu-24.04-arm</code> matches an Apple silicon Mac, <code>ubuntu-24.04</code> a PC.</li>
+        <li><code>&lt;40-hex sha&gt;</code> is the commit of the latest release. <a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md#routing">How to look it up</a>.</li>
+      </ul>
+      <p>A sign of life counts for five minutes. After that, new runs go to GitHub, and the <code>route</code> job says so in a notice. Private repositories only: the script refuses a public one, because a stranger's pull request could then run code on your machine.</p>
+    </div>
+  </section>
+
+  <section id="with-shuntmans-pool" aria-labelledby="with-shuntmans-pool-title">
+    <h2 id="with-shuntmans-pool-title">With shuntman's pool</h2>
+    <div class="body">
+      <p>The pool writes the sign of life itself, for <a href="/one-runner-for-several-repositories/">every repository it serves</a>, with the <code>gh</code> login of the machine. A Mac that goes to sleep takes it back at once, so the next run does not wait for five minutes to pass. Each job runs in a container of its own. The <a href="https://github.com/shuntman/shuntman#quick-start">Quick Start</a> has the steps.</p>
+    </div>
+  </section>
+
+  <section id="when-you-do-not-want-githubs-runners" aria-labelledby="when-you-do-not-want-githubs-runners-title">
+    <h2 id="when-you-do-not-want-githubs-runners-title">When you do not want GitHub's runners</h2>
+    <div class="body">
+      <p>The input <code>fallback</code> of the <code>route</code> step decides what happens while no machine is there:</p>
+      <table>
+        <thead><tr><th scope="col"><code>fallback</code></th><th scope="col">The jobs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>hosted</code> (the default)</th><td data-label="The jobs">run on GitHub's runners</td></tr>
+          <tr><th scope="row"><code>wait</code></th><td data-label="The jobs">wait for a machine of yours, 24 hours at most</td></tr>
+          <tr><th scope="row"><code>skip</code></th><td data-label="The jobs">are skipped, if they have the <code>if:</code> line of the workflow above and the <code>route</code> job passes <code>skip</code> on, as it does there. If either is missing, they run on GitHub's runners</td></tr>
+        </tbody>
+      </table>
+      <p><code>mode: hosted</code> sends everything to GitHub, for instance while you repair the machine.</p>
+    </div>
+  </section>
+
+  <section id="what-this-does-not-do" aria-labelledby="what-this-does-not-do-title">
+    <h2 id="what-this-does-not-do-title">What this does not do</h2>
+    <div class="body">
+      <ul>
+        <li><strong>It does not overflow.</strong> While a machine is there but busy, further jobs wait for it.</li>
+        <li><strong>The two sides differ.</strong> GitHub's image has many tools installed that your machine may not have. Run the workflow once with <code>mode: hosted</code>, so that you see it pass there before you need it.</li>
+        <li><strong>The <code>route</code> job itself runs at GitHub.</strong></li>
+      </ul>
+      <p>All inputs, outputs and messages: <a href="https://github.com/shuntman/shuntman/blob/main/docs/routing.md">routing.md</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p><a href="https://github.com/shuntman/shuntman">Source</a> <a href="https://github.com/shuntman/shuntman/releases">Releases</a> <a href="https://github.com/shuntman/shuntman/issues">Issues</a> <a href="https://github.com/shuntman/shuntman/blob/main/LICENSE">MIT license</a></p>
+  <p>This page has no scripts, cookies or trackers. shuntman is not affiliated with GitHub.</p>
+</footer>
+</body>
+</html>
